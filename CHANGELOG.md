@@ -4,7 +4,8 @@
 
 - Read Antigravity from bb's built-in `acp-antigravity` usage. The plugin no longer runs `agy -p /usage` and no longer reads `~/.gemini`.
 - Keep Antigravity off unless **Enable Antigravity** is on. The row then matches bb's weekly, five-hour, and per-pool windows, including an error with no percentage when bb has no reading.
-- Accept the previous `getUsage` input `{ threadId }` as well as `null`. The thread id is ignored. Usage is still read for the host.
+- Clear Antigravity percentages when usage becomes unavailable. After reopening bb, percentages appear once a live reading succeeds.
+- `getUsage` accepts only `null`.
 
 ## 0.1.17 - 2026-10-30
 

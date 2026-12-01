@@ -78,12 +78,24 @@ export function accountUsageRows(provider: ProviderUsage): ProviderUsage[] {
   }));
 }
 
-/** Drops providers with no usable window; keeps them all while none has data, so loading and error states stay visible. */
 export function itemsWithUsageData(
   items: readonly SidebarUsageOverviewItem[],
 ): SidebarUsageOverviewItem[] {
-  const withData = items.filter((item) => item.selection.window !== null);
-  return withData.length > 0 ? withData : [...items];
+  if (!items.some((item) => item.selection.window !== null)) return [...items];
+  return items.filter(
+    (item) => item.selection.window !== null || item.provider.id === "antigravity",
+  );
+}
+
+export function itemsForUsageOverview(
+  items: readonly SidebarUsageOverviewItem[],
+): SidebarUsageOverviewItem[] {
+  return items.filter(
+    (item) =>
+      item.selection.window !== null ||
+      item.provider.balance !== undefined ||
+      item.provider.id === "antigravity",
+  );
 }
 
 /** Usage resets available across the given account rows. */
@@ -218,7 +230,10 @@ export function selectSidebarUsagePrimary(
 ): SidebarUsagePrimarySelection {
   const alternative = alternateKind(compactLimit);
 
-  if (currentProvider !== undefined) {
+  if (
+    currentProvider !== undefined &&
+    (currentProvider.id !== "antigravity" || currentProvider.status === "ok")
+  ) {
     const currentWindows = sidebarUsageWindows(currentProvider);
     const preferredWindow = windowForKind(currentWindows, compactLimit);
     if (preferredWindow !== null) {
@@ -248,7 +263,7 @@ export function selectSidebarUsagePrimary(
     }
   }
 
-  if (lastKnownProvider !== undefined) {
+  if (lastKnownProvider !== undefined && lastKnownProvider.id !== "antigravity") {
     const lastKnownWindows = sidebarUsageWindows(lastKnownProvider);
     const preferredWindow = windowForKind(lastKnownWindows, compactLimit);
     if (preferredWindow !== null) {
@@ -369,6 +384,11 @@ export function mergeLastKnownWindows(
   current: ProviderUsage,
   previous: ProviderUsage | undefined,
 ): ProviderUsage {
+  if (current.id === "antigravity") {
+    return current.status === "ok"
+      ? current
+      : { ...current, windows: [], accounts: undefined };
+  }
   if (previous === undefined) return current;
   // A healthy DeepSeek reading is complete: an empty window list means no
   // budget is configured, not that the provider temporarily failed.

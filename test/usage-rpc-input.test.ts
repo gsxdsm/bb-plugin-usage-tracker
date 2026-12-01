@@ -4,10 +4,15 @@ import { usageRpcContract } from "../server.ts";
 
 const input = usageRpcContract.getUsage.input;
 
-test("getUsage accepts a null input and the previous thread id object", () => {
+test("getUsage accepts only a null input", () => {
   assert.equal(input.safeParse(null).success, true);
-  assert.equal(input.safeParse({ threadId: "thr_example" }).success, true);
-  assert.equal(input.safeParse({ threadId: null }).success, true);
-  assert.equal(input.safeParse({}).success, false);
-  assert.equal(input.safeParse({ threadId: "thr_example", extra: true }).success, false);
+  for (const value of [
+    { threadId: "thr_example" },
+    { threadId: null },
+    {},
+    "thr_example",
+    undefined,
+  ]) {
+    assert.equal(input.safeParse(value).success, false, JSON.stringify(value));
+  }
 });

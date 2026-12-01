@@ -134,14 +134,7 @@ export const usageRpcContract = defineRpcContract({
       .strict(),
   },
   getUsage: {
-    input: z.union([
-      z.null(),
-      z
-        .object({
-          threadId: z.string().trim().min(1).nullable(),
-        })
-        .strict(),
-    ]),
+    input: z.null(),
     output: z
       .object({
         fetchedAt: z.string(),

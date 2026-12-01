@@ -20,20 +20,25 @@ import {
 } from "./preferences.ts";
 import { providerMark } from "./provider-marks.ts";
 import {
+  cacheSnapshot,
+  invalidateAntigravityReading,
+  mergeSnapshot,
+  readCachedSnapshot,
+} from "./sidebar-snapshot.ts";
+import {
   accountUsageRows,
   averageProviderUsage,
-  totalResetCredits,
+  itemsForUsageOverview,
   itemsWithUsageData,
-  mergeLastKnownWindows,
   selectSidebarUsagePrimary,
   sidebarUsageDetailRows,
   sidebarUsagePrimaryAccessibleText,
   sidebarUsagePrimaryReading,
+  totalResetCredits,
   type SidebarUsageOverviewItem,
 } from "./sidebar-usage.ts";
 
 const ROOT_ATTRIBUTE = "data-usage-tracker-sidebar";
-const CACHE_KEY = "bb:usage-tracker:sidebar:last-known";
 const PREFERENCES_CACHE_KEY = "bb:usage-tracker:sidebar:enabled-providers";
 const COMPACT_LIMIT_CACHE_KEY = "bb:usage-tracker:sidebar:compact-limit";
 const AUTO_REFRESH_MS = 5 * 60_000;
@@ -190,7 +195,10 @@ function closeGlyph(): SVGSVGElement {
   return svg;
 }
 
-function emptyProvider(providerId: SidebarProviderId): ProviderUsage {
+function emptyProvider(
+  providerId: SidebarProviderId,
+  message = "Usage is loading.",
+): ProviderUsage {
   const names: Readonly<Record<SidebarProviderId, string>> = {
     claudeCode: "Claude Code",
     codex: "Codex",
@@ -206,33 +214,9 @@ function emptyProvider(providerId: SidebarProviderId): ProviderUsage {
     status: "error",
     accountEmail: null,
     planLabel: null,
-    message: "Usage is loading.",
+    message,
     windows: [],
   };
-}
-
-function readCachedSnapshot(): UsageSnapshot | null {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null");
-    if (
-      value === null ||
-      typeof value !== "object" ||
-      !Array.isArray((value as Partial<UsageSnapshot>).providers)
-    ) {
-      return null;
-    }
-    return value as UsageSnapshot;
-  } catch {
-    return null;
-  }
-}
-
-function cacheSnapshot(snapshot: UsageSnapshot): void {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot));
-  } catch {
-    // Storage is an optimization. The live strip still works without it.
-  }
 }
 
 function isSidebarProviderId(value: unknown): value is SidebarProviderId {
@@ -362,21 +346,6 @@ function cacheCompactLimit(compactLimit: CompactLimitOption): void {
   } catch {
     // Storage is an optimization. Preferences are still refreshed live.
   }
-}
-
-function mergeSnapshot(
-  current: UsageSnapshot,
-  previous: UsageSnapshot | null,
-): UsageSnapshot {
-  return {
-    ...current,
-    providers: current.providers.map((provider) =>
-      mergeLastKnownWindows(
-        provider,
-        previous?.providers.find((candidate) => candidate.id === provider.id),
-      ),
-    ),
-  };
 }
 
 function progressRail(window: UsageWindow | null): HTMLSpanElement {
@@ -876,6 +845,7 @@ export function mountSidebarUsageStrip(signal: AbortSignal): () => void {
   let refreshQueued = false;
   let isLoadingPreferences = false;
   let lastError: string | null = null;
+  let lastUsageError: string | undefined;
   let lastLoadedAt = 0;
   let requestController: AbortController | null = null;
   let preferencesRequestController: AbortController | null = null;
@@ -892,7 +862,10 @@ export function mountSidebarUsageStrip(signal: AbortSignal): () => void {
     lastKnownSnapshot?.providers.find(
       (provider) => provider.id === providerId,
     ) ??
-    emptyProvider(providerId);
+    emptyProvider(
+      providerId,
+      providerId === "antigravity" ? lastUsageError : undefined,
+    );
 
   const overviewItems = (): SidebarUsageOverviewItem[] =>
     enabledProviderIds.map((providerId) => {
@@ -1185,7 +1158,7 @@ export function mountSidebarUsageStrip(signal: AbortSignal): () => void {
     } else if (isOverviewOpen && items.length > 2) {
       content.push(
         overviewCard(
-          accountRows.filter((item) => item.selection.window !== null || item.provider.balance !== undefined),
+          itemsForUsageOverview(accountRows),
           compactLimit,
           () => {
             isOverviewOpen = false;
@@ -1396,10 +1369,23 @@ export function mountSidebarUsageStrip(signal: AbortSignal): () => void {
       currentSnapshot = payload.result;
       lastKnownSnapshot = mergeSnapshot(currentSnapshot, lastKnownSnapshot);
       cacheSnapshot(lastKnownSnapshot);
+      lastUsageError = undefined;
       lastLoadedAt = Date.now();
     } catch (error) {
       if (!requestController.signal.aborted) {
         lastError = error instanceof Error ? error.message : "Usage is unavailable.";
+        lastUsageError = lastError;
+        if (
+          currentSnapshot !== null &&
+          providerFor("antigravity").status === "ok"
+        ) {
+          currentSnapshot = invalidateAntigravityReading(
+            currentSnapshot,
+            lastError,
+          );
+          lastKnownSnapshot = mergeSnapshot(currentSnapshot, lastKnownSnapshot);
+          cacheSnapshot(lastKnownSnapshot);
+        }
       }
     } finally {
       signal.removeEventListener("abort", abortRequest);

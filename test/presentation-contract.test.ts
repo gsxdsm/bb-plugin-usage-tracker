@@ -31,7 +31,7 @@ test("summarizes larger provider sets and exposes the complete overview", () => 
   assert.match(source, /averageProviderUsage\(accountRows\)/u);
   assert.match(
     source,
-    /accountRows\.filter\(\(item\) => item\.selection\.window !== null \|\| item\.provider\.balance !== undefined\)/u,
+    /itemsForUsageOverview\(accountRows\)/u,
   );
   assert.match(source, /const pooled = provider\.currentAccountId !== undefined/u);
   assert.match(source, /average across/u);
