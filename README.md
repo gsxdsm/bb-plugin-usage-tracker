@@ -14,7 +14,7 @@
 </p>
 
 Usage Tracker adds one compact, live strip beside BB's existing sidebar
-utility icons. Claude Code, Codex, Grok, OpenCode, and Antigravity each show a
+utility icons. Claude Code, Codex, Cursor, Grok, OpenCode, and Antigravity each show a
 progress bar and their current usage reading, without adding a navigation item
 or a separate plugin page. The opt-in DeepSeek provider shows the API balance
 and, when a topped-up budget is configured, the share already used.
@@ -84,40 +84,52 @@ is updated and live, the equivalent shorthand is:
 bb plugin install usage-tracker
 ```
 
-The strip appears in the bottom of the sidebar as soon as the plugin loads.
-The BB-backed providers are enabled by default; Antigravity and DeepSeek are
-opt-in. Change them independently under **Settings → Plugins → Usage Tracker**.
-The same page lets you choose between the weekly and five-hour limit for the
-compact reading.
+## Enable providers
 
-The provider CLIs must be installed and signed in for BB to report their usage:
+Open **Settings → Plugins → Usage Tracker** and turn on the switch for each
+provider you want in the sidebar. Each switch controls visibility. For a
+quota reading, install the provider's CLI on the BB host that runs your
+threads and sign in there. DeepSeek uses an API key instead.
+
+| Settings switch | Default | How to get a reading | BB CLI setting |
+| --- | --- | --- | --- |
+| **Enable Claude Code** | On | Run `claude` and follow the sign-in prompts. For a custom config directory on macOS, see [Claude Keychain setup](#claude-code-with-claude_config_dir). | `enableClaudeCode` |
+| **Enable Codex** | On | Run `codex login` and complete sign-in. | `enableCodex` |
+| **Enable Cursor** | On | Run `cursor-agent login` and complete sign-in. | `enableCursor` |
+| **Enable Grok** | On | Run `grok login`. Grok Build may leave the reading blank if BB receives no subscription limits. | `enableGrok` |
+| **Enable OpenCode** | On | Run `opencode auth login` and sign in to the service you use with OpenCode. | `enableOpenCode` |
+| **Enable Antigravity** | Off | Run `agy acp --login`, then start a [Google Antigravity thread in BB](#antigravity). | `enableAntigravity` |
+| **Enable DeepSeek** | Off | Add a [DeepSeek API key](#deepseek) to see the balance. A budget is optional. | `enableDeepSeek` |
+
+To change a switch from the terminal, use the setting in the last column.
+For example, to show Cursor, run the following command. Use `false` to hide it.
 
 ```sh
-codex login
-claude
-grok login
-opencode auth login
-agy acp --login
+bb plugin config usage-tracker set enableCursor true
 ```
 
-Antigravity stays off until **Enable Antigravity** is on. The strip then shows
+Select **Refresh** in the sidebar or provider details after signing in. With
+three or more providers, open the icon group to see individual readings.
+A dash means no reading is available. Select that provider for its status
+and any recovery instructions. If every switch is off, the strip disappears.
+Use **Compact limit** in settings to choose **Weekly** or **Five-hour**.
+
+### Antigravity
+
+Keep a Google Antigravity thread running in BB. The strip shows
 the `acp-antigravity` reading bb already collected from a Google Antigravity
 thread. This plugin does not launch `agy` and does not read `~/.gemini`. With
 no BB-owned `agy acp` process, the row shows bb's error and no percentage.
 
 ### DeepSeek
 
-DeepSeek reports an account balance rather than subscription windows. Enable
-**DeepSeek** and either paste a key into **DeepSeek API key** or set
+Turn on **Enable DeepSeek** and either paste a key into **DeepSeek API key** or set
 `DEEPSEEK_API_KEY` in the environment that runs BB. Set **Amount topped up** to
 the amount you paid in, in the currency DeepSeek reports (for example `20`). The
 strip then shows the share of that budget already used, and reads 100% when the
 balance reaches zero. Leave it empty to show the reported balance without a
 percentage. The key is stored in BB's plugin secrets and is read only by the
 plugin server.
-
-If a CLI is missing, signed out, or expired, expand that provider in the strip
-to see the recovery instruction reported by BB.
 
 ### Claude Code with `CLAUDE_CONFIG_DIR`
 
