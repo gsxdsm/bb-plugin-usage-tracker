@@ -9,8 +9,6 @@ import {
 } from "../lib/sidebar-snapshot.ts";
 import {
   averageProviderUsage,
-  itemsForUsageOverview,
-  itemsWithUsageData,
   selectSidebarUsagePrimary,
   sidebarUsageDetailRows,
   sidebarUsagePrimaryReading,
@@ -165,14 +163,6 @@ test("clears Antigravity usage from the popup, average, and restored cache after
       count: 1,
       names: ["Codex"],
     });
-    assert.deepEqual(
-      itemsWithUsageData(items).map(({ provider }) => provider.id),
-      ["antigravity", "codex"],
-    );
-    assert.deepEqual(
-      itemsForUsageOverview(items).map(({ provider }) => provider.id),
-      ["antigravity", "codex"],
-    );
   }
 });
 

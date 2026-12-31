@@ -31,9 +31,11 @@ test("summarizes larger provider sets and exposes the complete overview", () => 
   assert.match(source, /averageProviderUsage\(accountRows\)/u);
   assert.match(
     source,
-    /itemsForUsageOverview\(accountRows\)/u,
+    /overviewCard\(\s*accountRows,/u,
   );
   assert.match(source, /const pooled = provider\.currentAccountId !== undefined/u);
+  assert.match(source, /for \(const \{ provider \} of items\)/u);
+  assert.match(source, /for \(const item of items\) \{\s*const providerId = item.provider.id as SidebarProviderId;\s*const provider = item.provider;/u);
   assert.match(source, /average across/u);
   assert.match(source, /without usage data/u);
   assert.match(source, /`\+\$\{resetTotal\}`/u);

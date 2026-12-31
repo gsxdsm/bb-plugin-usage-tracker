@@ -41,6 +41,16 @@ export interface AverageProviderUsage {
   names: string[];
 }
 
+export function unavailableProviderCount(items: readonly SidebarUsageOverviewItem[]): number {
+  const missing = new Set(items.map(({ provider }) => provider.id));
+  for (const { provider, selection } of items) {
+    if (selection.window !== null || provider.balance !== undefined) {
+      missing.delete(provider.id);
+    }
+  }
+  return missing.size;
+}
+
 export function averageProviderUsage(
   items: readonly SidebarUsageOverviewItem[],
 ): AverageProviderUsage {
@@ -76,26 +86,6 @@ export function accountUsageRows(provider: ProviderUsage): ProviderUsage[] {
     resetCredits: account.resetCredits ?? null,
     accounts: undefined,
   }));
-}
-
-export function itemsWithUsageData(
-  items: readonly SidebarUsageOverviewItem[],
-): SidebarUsageOverviewItem[] {
-  if (!items.some((item) => item.selection.window !== null)) return [...items];
-  return items.filter(
-    (item) => item.selection.window !== null || item.provider.id === "antigravity",
-  );
-}
-
-export function itemsForUsageOverview(
-  items: readonly SidebarUsageOverviewItem[],
-): SidebarUsageOverviewItem[] {
-  return items.filter(
-    (item) =>
-      item.selection.window !== null ||
-      item.provider.balance !== undefined ||
-      item.provider.id === "antigravity",
-  );
 }
 
 /** Usage resets available across the given account rows. */

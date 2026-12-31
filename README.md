@@ -37,8 +37,10 @@ and, when a topped-up budget is configured, the share already used.
 - Lets you show or hide every provider independently; the strip compacts for
   one or two providers and averages the selected usage percentages across all
   enabled providers with usage data. Zero-use providers count in the average;
-  providers without a reading are shown separately. It disappears when every
-  provider is disabled.
+  missing readings appear as a dash. With three or more providers, the strip
+  shows every enabled provider’s icon beside the average. Open it for individual
+  readings, including accounts without quota data. Disabling all providers hides
+  the strip.
 - Opens the summary into a complete provider overview; select any overview row
   to drill into that provider's existing limit details.
 - Colors usage yellow from 80% and red from 95% in both compact and expanded

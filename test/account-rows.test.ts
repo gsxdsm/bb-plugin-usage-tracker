@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accountUsageRows, itemsWithUsageData, type SidebarUsageOverviewItem } from "../lib/sidebar-usage.ts";
+import { accountUsageRows, averageProviderUsage, unavailableProviderCount, type SidebarUsageOverviewItem } from "../lib/sidebar-usage.ts";
 import type { ProviderUsage, UsageWindow } from "../lib/usage.ts";
 
 const weekly = (usedPercent: number): UsageWindow => ({
@@ -61,7 +61,7 @@ test("expands each account into its own row with its own windows", () => {
   assert.equal(rows[0]?.accounts, undefined);
 });
 
-test("shows only providers with usable data, or all of them while none has data", () => {
+test("excludes missing readings from the average without counting them as zero", () => {
   const withData: SidebarUsageOverviewItem = {
     provider,
     selection: { window: weekly(10), actualKind: "Weekly", fallback: "none" },
@@ -70,6 +70,27 @@ test("shows only providers with usable data, or all of them while none has data"
     provider,
     selection: { window: null, actualKind: null, fallback: "unavailable" },
   };
-  assert.deepEqual(itemsWithUsageData([withData, noData]), [withData]);
-  assert.deepEqual(itemsWithUsageData([noData]), [noData]);
+  assert.equal(averageProviderUsage([withData, noData]).percent, 10);
+  assert.equal(averageProviderUsage([noData]).percent, null);
+});
+
+test("counts missing providers once across pooled rows and recognizes balances", () => {
+  const missing: SidebarUsageOverviewItem = {
+    provider,
+    selection: { window: null, actualKind: null, fallback: "unavailable" },
+  };
+  const balance: SidebarUsageOverviewItem = {
+    ...missing,
+    provider: {
+      ...provider,
+      id: "deepSeek",
+      balance: { currency: "USD", total: 5, granted: 0, toppedUp: 5, available: true, budget: null, usedPercent: null },
+    },
+  };
+  const active: SidebarUsageOverviewItem = {
+    provider: { ...provider, name: "Claude Code · Mac" },
+    selection: { window: weekly(10), actualKind: "Weekly", fallback: "none" },
+  };
+  assert.equal(unavailableProviderCount([missing, missing, balance]), 1);
+  assert.equal(unavailableProviderCount([active, missing, balance]), 0);
 });

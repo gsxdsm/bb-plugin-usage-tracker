@@ -135,6 +135,25 @@
   gap: 0.25rem;
 }
 
+.usage-tracker-sidebar__summary-marks {
+  display: grid;
+  grid-template-rows: repeat(2, 0.875rem);
+  grid-auto-flow: column;
+  gap: 0.0625rem 0.125rem;
+}
+
+@container usage-strip (max-width: 9rem) {
+  .usage-tracker-sidebar__summary ~ .usage-tracker-sidebar__refresh {
+    display: none;
+  }
+}
+
+@container usage-strip (max-width: 7rem) {
+  .usage-tracker-sidebar__summary .usage-tracker-sidebar__summary-count {
+    display: none;
+  }
+}
+
 .usage-tracker-sidebar__summary-count {
   color: var(--usage-sidebar-muted);
   font-size: 0.625rem;

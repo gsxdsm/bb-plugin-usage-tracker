@@ -28,13 +28,12 @@ import {
 import {
   accountUsageRows,
   averageProviderUsage,
-  itemsForUsageOverview,
-  itemsWithUsageData,
   selectSidebarUsagePrimary,
   sidebarUsageDetailRows,
   sidebarUsagePrimaryAccessibleText,
   sidebarUsagePrimaryReading,
   totalResetCredits,
+  unavailableProviderCount,
   type SidebarUsageOverviewItem,
 } from "./sidebar-usage.ts";
 
@@ -1158,7 +1157,7 @@ export function mountSidebarUsageStrip(signal: AbortSignal): () => void {
     } else if (isOverviewOpen && items.length > 2) {
       content.push(
         overviewCard(
-          itemsForUsageOverview(accountRows),
+          accountRows,
           compactLimit,
           () => {
             isOverviewOpen = false;
@@ -1185,7 +1184,7 @@ export function mountSidebarUsageStrip(signal: AbortSignal): () => void {
 
     if (items.length > 2) {
       const average = averageProviderUsage(accountRows);
-      const unavailableCount = accountRows.length - average.count;
+      const unavailableCount = unavailableProviderCount(accountRows);
       const resetTotal = totalResetCredits(accountRows.map((item) => item.provider));
       const primarySummary =
         average.percent === null
@@ -1193,10 +1192,11 @@ export function mountSidebarUsageStrip(signal: AbortSignal): () => void {
           : `${formatUsedPercent(average.percent)}%`;
       const overviewIsVisible = isOverviewOpen && selectedProviderId === null;
       const action = overviewIsVisible ? "Close" : "Open";
+      const names = items.map(({ provider }) => provider.name).join(", ");
       const accessibleText =
         average.percent === null
-          ? `Agent usage overview: no provider usage data available. ${action} usage overview.`
-          : `Agent usage overview: ${primarySummary} average across ${average.names.join(" and ")}; ${unavailableCount} provider${unavailableCount === 1 ? "" : "s"} without usage data; ${resetTotal} usage reset${resetTotal === 1 ? "" : "s"} available. ${action} usage overview.`;
+          ? `Agent usage overview (${names}): no percentage average available. ${action} usage overview.`
+          : `Agent usage overview (${names}): ${primarySummary} average across ${average.names.join(" and ")}; ${unavailableCount} provider${unavailableCount === 1 ? "" : "s"} without usage data; ${resetTotal} usage reset${resetTotal === 1 ? "" : "s"} available. ${action} usage overview.`;
       const summary = element("button", "usage-tracker-sidebar__summary");
       summary.type = "button";
       summary.dataset.level = usageLevel(average.percent);
@@ -1206,19 +1206,15 @@ export function mountSidebarUsageStrip(signal: AbortSignal): () => void {
       summary.setAttribute("aria-label", accessibleText);
       summary.title = accessibleText;
 
-      const mark = element("span", "usage-tracker-sidebar__summary-mark");
-      const contributors = accountRows.filter(
-        (item) => item.selection.window !== null,
-      );
-      if (contributors.length === 1) {
-        const providerId = contributors[0]!.provider.id as SidebarProviderId;
-        mark.dataset.provider = providerId;
-        mark.append(providerGlyph(providerId));
-      } else {
-        mark.append(summaryGlyph());
+      const marks = element("span", "usage-tracker-sidebar__summary-marks");
+      for (const { provider } of items) {
+        const mark = element("span", "usage-tracker-sidebar__summary-mark");
+        mark.dataset.provider = provider.id;
+        mark.append(providerGlyph(provider.id as SidebarProviderId));
+        marks.append(mark);
       }
       summary.append(
-        mark,
+        marks,
         element(
           "span",
           "usage-tracker-sidebar__reading",
@@ -1246,9 +1242,7 @@ export function mountSidebarUsageStrip(signal: AbortSignal): () => void {
       });
       strip.append(summary);
     } else {
-      const shown = itemsWithUsageData(items);
-      strip.dataset.providerCount = String(shown.length);
-      for (const item of shown) {
+      for (const item of items) {
         const providerId = item.provider.id as SidebarProviderId;
         const provider = item.provider;
         const primary = item.selection;
