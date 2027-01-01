@@ -40,10 +40,10 @@ test("summarizes larger provider sets and exposes the complete overview", () => 
   assert.match(source, /without usage data/u);
   assert.match(source, /`\+\$\{resetTotal\}`/u);
   assert.match(source, /Agent usage overview/u);
-  assert.match(source, /usage-tracker-sidebar__overview-provider/u);
-  assert.match(styles, /\.usage-tracker-sidebar__summary/u);
-  assert.match(styles, /\.usage-tracker-sidebar__overview-list/u);
-  assert.match(styles, /\.usage-tracker-sidebar__overview-provider/u);
+  assert.match(source, /usage-tracker-plus-sidebar__overview-provider/u);
+  assert.match(styles, /\.usage-tracker-plus-sidebar__summary/u);
+  assert.match(styles, /\.usage-tracker-plus-sidebar__overview-list/u);
+  assert.match(styles, /\.usage-tracker-plus-sidebar__overview-provider/u);
 });
 
 test("preserves provider-specific details and focus restoration", () => {
@@ -64,18 +64,18 @@ test("shows the current pooled account instead of a combined total", () => {
   assert.doesNotMatch(source, /"Combined"/u);
   assert.match(source, /\? "Current"/u);
   assert.match(source, /Use this account/u);
-  assert.match(source, /usage-tracker-sidebar__overview-account/u);
+  assert.match(source, /usage-tracker-plus-sidebar__overview-account/u);
 });
 
 test("shows reported credits as readable expanded-detail metadata", () => {
   assert.match(source, /formatCost,/u);
   assert.match(source, /window\?\.cost !== null/u);
   assert.match(source, /`Credits \$\{formatCost\(window\.cost\)\}`/u);
-  assert.match(source, /usage-tracker-sidebar__cost/u);
-  assert.match(styles, /\.usage-tracker-sidebar__cost/u);
+  assert.match(source, /usage-tracker-plus-sidebar__cost/u);
+  assert.match(styles, /\.usage-tracker-plus-sidebar__cost/u);
   assert.doesNotMatch(source, /claude\s+\/usage/iu);
 });
 
 test("lifts the footer clip so the open details card stays visible", () => {
-  assert.match(styles, /\[data-sidebar="collapsible-body"\]:has\(\.usage-tracker-sidebar__details\) \{\s*clip-path: none;/u);
+  assert.match(styles, /\[data-sidebar="collapsible-body"\]:has\(\.usage-tracker-plus-sidebar__details\) \{\s*clip-path: none;/u);
 });

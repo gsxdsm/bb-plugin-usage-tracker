@@ -165,7 +165,7 @@ function runCodexAppServerRequest(
       params: {
         clientInfo: {
           name: "bb-usage-tracker",
-          title: "Usage Tracker",
+          title: "Usage Tracker Plus",
           version: "0.1.6",
         },
         capabilities: {

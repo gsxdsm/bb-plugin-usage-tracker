@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - 2026-12-31
+
+- Publish as Usage Tracker Plus, a separately maintained version of Mateo Cerquetella's Usage Tracker, with its own plugin ID, settings and browser storage.
+- Show every enabled provider's icon in the compact strip.
+
 ## 0.1.18 - 2026-11-30
 
 - Read Antigravity from bb's built-in `acp-antigravity` usage. The plugin no longer runs `agy -p /usage` and no longer reads `~/.gemini`.

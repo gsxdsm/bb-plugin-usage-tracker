@@ -5,7 +5,7 @@ export const DEEPSEEK_BALANCE_URL = "https://api.deepseek.com/user/balance";
 export const DEEPSEEK_TIMEOUT_MS = 4_000;
 
 export const DEEPSEEK_MISSING_KEY_MESSAGE =
-  "Add a DeepSeek API key in Settings → Plugins → Usage Tracker, or set DEEPSEEK_API_KEY.";
+  "Add a DeepSeek API key in Settings → Plugins → Usage Tracker Plus, or set DEEPSEEK_API_KEY.";
 export const DEEPSEEK_REJECTED_KEY_MESSAGE =
   "The DeepSeek API key was rejected. Check the key and try again.";
 export const DEEPSEEK_REQUEST_FAILED_MESSAGE =

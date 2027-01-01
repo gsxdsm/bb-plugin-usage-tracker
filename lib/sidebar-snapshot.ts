@@ -1,7 +1,7 @@
 import { mergeLastKnownWindows } from "./sidebar-usage.ts";
 import type { UsageSnapshot } from "./usage.ts";
 
-const CACHE_KEY = "bb:usage-tracker:sidebar:last-known";
+const CACHE_KEY = "bb:usage-tracker-plus:sidebar:last-known";
 
 export function mergeSnapshot(
   current: UsageSnapshot,

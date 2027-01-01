@@ -85,7 +85,7 @@ test("shows an Antigravity error when bb did not report it", () => {
 test("clears Antigravity usage from the popup, average, and restored cache after an error", (t) => {
   const message =
     "Antigravity usage appears while a Google Antigravity thread is running in bb.";
-  const cacheKey = "bb:usage-tracker:sidebar:last-known";
+  const cacheKey = "bb:usage-tracker-plus:sidebar:last-known";
   const storage = new Map<string, string>();
   t.mock.getter(globalThis, "localStorage", () => ({
     getItem: (key: string) => storage.get(key) ?? null,

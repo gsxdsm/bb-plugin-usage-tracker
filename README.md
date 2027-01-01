@@ -2,7 +2,7 @@
   <img src="./assets/icon.svg" width="64" height="64" alt="Usage Tracker icon" />
 </p>
 
-<h1 align="center">Usage Tracker for BB</h1>
+<h1 align="center">Usage Tracker Plus for BB</h1>
 
 <p align="center">
   Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, and DeepSeek usage in BB's sidebar footer.
@@ -13,7 +13,12 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-16a34a?style=flat-square" alt="MIT license" /></a>
 </p>
 
-Usage Tracker adds one compact, live strip beside BB's existing sidebar
+Usage Tracker Plus is a modified version of
+[Usage Tracker](https://github.com/MateoCerquetella/bb-plugins/tree/main/plugins/usage-tracker)
+by Mateo Cerquetella, used under the MIT license. It is maintained separately, so
+report problems with this version [here](https://github.com/gsxdsm/bb-plugin-usage-tracker/issues).
+
+It adds one compact, live strip beside BB's existing sidebar
 utility icons. Claude Code, Codex, Cursor, Grok, OpenCode, and Antigravity each show a
 progress bar and their current usage reading, without adding a navigation item
 or a separate plugin page. The opt-in DeepSeek provider shows the API balance
@@ -71,22 +76,18 @@ The configurable Compact limit was contributed by
 
 ## Install
 
-Usage Tracker requires BB 0.38 or newer. Install its tracking Git release:
+Usage Tracker Plus requires BB 0.38 or newer.
 
 ```sh
-bb plugin install git:https://github.com/MateoCerquetella/bb-plugins.git@^0.1.17 --subdirectory plugins/usage-tracker --tag-prefix usage-tracker/
+bb plugin install git:https://github.com/gsxdsm/bb-plugin-usage-tracker.git@^0.2.0
 ```
 
-After [the BB Community entry](https://github.com/get-bb/marketplace/pull/129)
-is updated and live, the equivalent shorthand is:
-
-```sh
-bb plugin install usage-tracker
-```
+It replaces the original Usage Tracker. Disable that one first, or you will see
+two strips. Settings do not carry over, so turn on your providers again.
 
 ## Enable providers
 
-Open **Settings → Plugins → Usage Tracker** and turn on the switch for each
+Open **Settings → Plugins → Usage Tracker Plus** and turn on the switch for each
 provider you want in the sidebar. Each switch controls visibility. For a
 quota reading, install the provider's CLI on the BB host that runs your
 threads and sign in there. DeepSeek uses an API key instead.
@@ -105,7 +106,7 @@ To change a switch from the terminal, use the setting in the last column.
 For example, to show Cursor, run the following command. Use `false` to hide it.
 
 ```sh
-bb plugin config usage-tracker set enableCursor true
+bb plugin config usage-tracker-plus set enableCursor true
 ```
 
 Select **Refresh** in the sidebar or provider details after signing in. With
@@ -186,13 +187,13 @@ Check for updates and install the latest compatible release with BB:
 
 ```sh
 bb plugin outdated
-bb plugin update usage-tracker
+bb plugin update usage-tracker-plus
 ```
 
 Remove it with:
 
 ```sh
-bb plugin remove usage-tracker
+bb plugin remove usage-tracker-plus
 ```
 
 ## Data and privacy
@@ -218,32 +219,17 @@ only from sources you trust.
 
 ## Develop
 
-Clone the repository and run the workspace checks from its root:
-
 ```sh
-git clone https://github.com/MateoCerquetella/bb-plugins.git
-cd bb-plugins
+git clone https://github.com/gsxdsm/bb-plugin-usage-tracker.git
+cd bb-plugin-usage-tracker
 npm install
 npm run check
-```
-
-For a live Usage Tracker development loop:
-
-```sh
-bb plugin install ./plugins/usage-tracker
-npm run dev --workspace bb-plugin-usage-tracker
-```
-
-The focused plugin commands are also available from the workspace root:
-
-```sh
-npm run typecheck --workspace bb-plugin-usage-tracker
-npm test --workspace bb-plugin-usage-tracker
-npm run build --workspace bb-plugin-usage-tracker
+bb plugin install .
 ```
 
 ## Links
 
-- [Source repository](https://github.com/MateoCerquetella/bb-plugins)
-- [Issue tracker](https://github.com/MateoCerquetella/bb-plugins/issues)
+- [Source repository](https://github.com/gsxdsm/bb-plugin-usage-tracker)
+- [Issue tracker](https://github.com/gsxdsm/bb-plugin-usage-tracker/issues)
+- [Original Usage Tracker](https://github.com/MateoCerquetella/bb-plugins/tree/main/plugins/usage-tracker)
 - [MIT license](./LICENSE)

@@ -1,7 +1,8 @@
-# Third-party notices — Usage Tracker
+# Third-party notices — Usage Tracker Plus
 
-The plugin's own code is MIT, Copyright (c) 2026 Mateo Cerquetella. See
-[LICENSE](LICENSE).
+This plugin is a modified version of Usage Tracker
+(<https://github.com/MateoCerquetella/bb-plugins>), MIT, Copyright (c) 2026 Mateo
+Cerquetella. See [LICENSE](LICENSE).
 
 This package also ships code and artwork from the projects below. They are MIT
 licensed; the common license text is included at the end.
